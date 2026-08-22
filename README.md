@@ -1,44 +1,35 @@
 # SheetCompare
-> **"See what changed."**
 
-Drop two CSV/TSV files. See exactly what changed. 100% local-first in your browser.
+> **See what changed.**
 
----
-
-## 🎯 What SheetCompare Does
-
-SheetCompare is a focused, browser-based tabular diffing tool designed for data analysts, software engineers, operations teams, and anyone who needs to quickly compare two versions of a CSV or TSV spreadsheet without uploading sensitive data to third-party servers.
-
-- **Drop two files**: Compare File A (before/original) with File B (after/updated).
-- **Match by Primary Key**: Select any column (e.g. `id`, `email`, `sku`) to align rows deterministically.
-- **Categorize row changes**: Instant breakdown into **Added**, **Removed**, **Changed**, and **Unchanged** rows.
-- **Cell-level Before/After Diff**: Clearly shows which cells changed and displays `old value → new value`.
-- **Export Anywhere**: Export the complete diff report as a GitHub-flavored Markdown table or annotated CSV.
-
----
-
-## 🔒 100% Local-First Privacy Model
+Local-first CSV/TSV comparison in your browser.
 
 > **"Files are processed locally in your browser."**
 
-- **Zero Cloud Uploads**: Your files and table data never leave your local browser runtime.
-- **No Backend**: There is no backend server, API gateway, telemetry tracking, or database attached.
-- **No Accounts / Logins**: Open the page and immediately start comparing.
-- *Note:* While processing runs entirely locally on your device, standard browser security boundaries apply.
+[![CI](https://github.com/FHoffarth/SheetCompare/actions/workflows/ci.yml/badge.svg)](https://github.com/FHoffarth/SheetCompare/actions/workflows/ci.yml)
 
 ---
 
-## 🚀 Quickstart & Run Instructions
+## What It Does
 
-### Prerequisites
-- Node.js (v18+ recommended)
-- npm or pnpm / yarn
+SheetCompare is a focused tabular diffing tool. Drop two versions of a CSV or TSV file, select a primary key column, and immediately inspect cell-level additions, removals, and modifications without uploading data to external servers.
 
-### Installation & Development
+---
+
+## Why Local-First
+
+- **Privacy by Architecture**: All parsing, matching, and cell-diff computations occur strictly inside your local browser runtime.
+- **No Data Ingestion**: Zero backend servers, databases, third-party analytics, or telemetry.
+- **Zero Configuration**: No account creation, login, or cloud credentials required.
+
+---
+
+## Quick Start
 
 ```bash
-# Clone or navigate to repository directory
-cd sheetcompare
+# Clone the repository
+git clone https://github.com/FHoffarth/SheetCompare.git
+cd SheetCompare
 
 # Install dependencies
 npm install
@@ -47,19 +38,51 @@ npm install
 npm run dev
 ```
 
-Open `http://localhost:5173` in your web browser.
+Open `http://localhost:5173` in your browser.
 
-### Running Automated Tests
+---
+
+## Current MVP Features
+
+- **Dual File Dropzone**: Drag-and-drop or select File A (baseline) and File B (updated).
+- **Delimiter Detection**: Automatic detection for commas (`,`), tabs (`\t`), semicolons (`;`), and pipes (`|`).
+- **Primary Key Matching**: Automatic detection of common columns to match rows across versions.
+- **Row Change Classification**:
+  - 🟢 **Added**: Rows newly present in File B.
+  - 🔴 **Removed**: Rows present in File A but absent in File B.
+  - 🟡 **Changed**: Rows with modified cell values.
+  - ⚪ **Unchanged**: Identical rows.
+- **Cell-Level Diff**: Visual `old value → new value` delta inspection.
+- **Filter & Search**: Instant filtering by status and text query across all columns.
+- **Diff Export**: Copy or download diff reports in GitHub-flavored Markdown table format or annotated CSV.
+- **Strict Error Handling**: Explicit errors for duplicate primary keys, empty files, missing headers, and schema mismatches.
+
+---
+
+## Supported Formats
+
+- Comma-Separated Values (`.csv`)
+- Tab-Separated Values (`.tsv`)
+- Plain text delimiter-separated files (`.txt`)
+
+---
+
+## Known Limitations
+
+- **Single Primary Key**: Composite keys (multi-column keys) are not currently supported.
+- **Text-Only Tabular Formats**: Proprietary spreadsheet formats (`.xlsx`, `.xls`) and document formats (`.pdf`) are intentionally excluded.
+- **In-Memory Scale**: Designed for datasets that fit comfortably in browser RAM (up to tens of thousands of rows).
+- **Deterministic Exact Matching**: Keys are matched by exact string comparison; fuzzy matching is omitted to guarantee accuracy.
+
+---
+
+## Development
 
 ```bash
-# Run complete test suite with Vitest
-npm test
-```
+# Start development server with hot module reload
+npm run dev
 
-### Production Build
-
-```bash
-# Build optimized static distribution
+# Run TypeScript compilation and production build
 npm run build
 
 # Preview production build locally
@@ -68,66 +91,25 @@ npm run preview
 
 ---
 
-## 🏗️ Architecture Overview
+## Tests
 
-SheetCompare is built with a lightweight, decoupled frontend architecture:
+```bash
+# Run Vitest test suite once
+npm test -- --run
 
-```
-┌────────────────────────────────────────────────────────┐
-│                   React 18 Single-Page UI               │
-│  - Dropzones (File A & B)   - Summary KPI Cards        │
-│  - Primary Key Selector     - Diff Filter & Search Bar │
-│  - Cell-Level Diff Table    - Markdown / CSV Exporters │
-└──────────────────────────┬─────────────────────────────┘
-                           │ (postMessage)
-                           ▼
-┌────────────────────────────────────────────────────────┐
-│                   Dedicated Web Worker                 │
-│  - Non-blocking asynchronous execution                │
-│  - Deterministic CSV/TSV Parsing (Papa Parse)          │
-│  - Key Validation & Duplicate Detection                │
-│  - Row Matcher & Cell Diff Engine                      │
-└────────────────────────────────────────────────────────┘
+# Run test suite in watch mode
+npm test
 ```
 
-- **Vite + React + TypeScript**: Fast development and type-safe UI components.
-- **Dedicated Web Worker (`diff.worker.ts`)**: Runs parsing, validation, and table diffing on a background thread so large tables never freeze the user interface.
-- **Deterministic Diff Engine (`src/core/diffEngine.ts`)**: Builds a strict key index for each table, asserts uniqueness, unions schemas, and computes per-cell delta records.
-- **Tailwind CSS**: Calm, distraction-free interface with high-contrast color badges for diff statuses.
+---
+
+## Privacy
+
+SheetCompare is built so user data never leaves the client device. However, local in-browser processing does not constitute an automated sensitive data filter or compliance certification. Users remain responsible for handling sensitive spreadsheets according to their organization's policies.
 
 ---
 
-## 🧪 MVP Scope & Implemented Features
+## Project Status
 
-1. **File A & B Upload**: Drag-and-drop and file browser support for `.csv`, `.tsv`, `.txt`.
-2. **Delimiter Auto-Detection**: Supports commas, tabs, semicolons, and pipes.
-3. **Selectable Key Column**: Automatic discovery of common header columns with match controls.
-4. **Row Matching by Key**: Deterministic mapping of baseline and updated rows.
-5. **Classification**:
-   - 🟢 **Added rows**
-   - 🔴 **Removed rows**
-   - 🟡 **Changed rows**
-   - ⚪ **Unchanged rows**
-6. **Cell-Level Diff**: Visual representation of `old value → new value` per cell.
-7. **Filters & Search**: Fast client-side filtering by change status and global search query.
-8. **Export Tools**: One-click download and copy for Markdown diff tables and annotated CSV files.
-9. **Strict Edge-Case Validation**:
-   - Duplicate key detection with row number reporting.
-   - Empty file / missing header rejection.
-   - Mismatched schema notification.
-   - Missing key column validation.
-
----
-
-## ⚠️ Current Limitations (MVP Scope)
-
-- **Single Primary Key**: Composite keys (multi-column keys) are not supported in this MVP.
-- **File Formats**: Supports CSV and TSV text files. Proprietary binary formats (such as Excel `.xlsx` or `.xls`) and PDFs are intentionally excluded.
-- **Browser Memory**: Designed for datasets that fit comfortably in browser RAM (up to tens of thousands of rows).
-- **Exact Key Matching**: Uses exact string matching for primary keys; fuzzy matching is intentionally omitted.
-
----
-
-## 📄 License
-
-MIT License. Free and open-source.
+- **Stage**: MVP
+- **Branch Strategy**: `feat/*` → `develop` (integration) → `main` (release/stable)
