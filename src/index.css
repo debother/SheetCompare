@@ -268,6 +268,8 @@ html[data-theme='light'] .sc-shell .sc-control--quiet:hover {
 .sc-lang {
   display: inline-flex;
   align-items: center;
+  font-size: 0.6875rem;
+  letter-spacing: 0.04em;
   padding-inline: 0.4375rem;
   border-radius: 0.375rem;
   color: #8f857b;
@@ -320,6 +322,99 @@ html[data-theme='light'] .sc-shell .sc-theme-toggle {
 html[data-theme='light'] .sc-shell .sc-theme-toggle:hover {
   color: #2b251d;
   background: #e9e2d6;
+}
+
+/* --- workbench surfaces -------------------------------------------------
+   The upload areas are work surfaces on paper, not component cards: a flat
+   sheet, one hairline rule, square-ish corners. File B carries the product
+   violet on its leading edge so the pair reads as a sequence, not a mirror. */
+.sc-worklabel {
+  font-family: 'Geist Pixel Square', ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #b8afa2;
+}
+
+.sc-worknote {
+  font-size: 0.6875rem;
+  font-weight: 450;
+  color: #7d7264;
+}
+
+.sc-shell .sc-dropzone {
+  border-width: 1px;
+  border-style: solid;
+  border-color: #35302a;
+  border-left-width: 2px;
+  border-left-color: #4a423a;
+  border-radius: 3px;
+  background: #211f1d;
+  box-shadow: none;
+  min-height: 148px;
+}
+
+.sc-shell .sc-dropzone:hover {
+  border-color: #443d35;
+  border-left-color: #6b5f52;
+  background: #262320;
+}
+
+/* File B: the updated side, marked with the product accent. */
+.sc-shell section[aria-label='File Uploads'] > *:last-child .sc-dropzone {
+  border-left-color: #5b4d8a;
+}
+
+.sc-shell section[aria-label='File Uploads'] > *:last-child .sc-dropzone:hover {
+  border-left-color: #7565ad;
+}
+
+html[data-theme='light'] .sc-shell .sc-worklabel { color: #6b6459; }
+html[data-theme='light'] .sc-shell .sc-worknote { color: #837a6c; }
+
+html[data-theme='light'] .sc-shell .sc-dropzone {
+  border-color: #e2dcd1;
+  border-left-color: #cfc5b4;
+  background: #fffdf8;
+}
+
+html[data-theme='light'] .sc-shell .sc-dropzone:hover {
+  border-color: #d5cdc0;
+  border-left-color: #a89a84;
+  background: #fffefb;
+}
+
+html[data-theme='light'] .sc-shell section[aria-label='File Uploads'] > *:last-child .sc-dropzone {
+  border-left-color: #9d8fc9;
+}
+
+html[data-theme='light'] .sc-shell section[aria-label='File Uploads'] > *:last-child .sc-dropzone:hover {
+  border-left-color: #7565ad;
+}
+
+/* --- privacy line: part of the page, not a banner component ------------- */
+.sc-shell .sc-privacy {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-start;
+  gap: 0.5rem;
+  padding: 0 0 0 0.75rem;
+  border: 0;
+  border-left: 2px solid #3a342d;
+  border-radius: 0;
+  background: transparent;
+  text-align: left;
+}
+
+html[data-theme='light'] .sc-shell .sc-privacy {
+  background: transparent;
+  border-left-color: #ded4c4;
+}
+
+/* Calmer vertical rhythm: less empty canvas between work areas. */
+.sc-shell main {
+  padding-top: 1.5rem;
+  padding-bottom: 1.5rem;
 }
 
 .sc-footer {

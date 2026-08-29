@@ -70,10 +70,10 @@ export const FileUploadDropzone: React.FC<FileUploadDropzoneProps> = ({
   return (
     <div className="flex-1 flex flex-col">
       <div className="flex items-center justify-between mb-2">
-        <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+        <span className="sc-worklabel">
           {badge}
         </span>
-        <span className="text-xs text-slate-400">{label}</span>
+        <span className="sc-worknote">{label}</span>
       </div>
 
       <div
