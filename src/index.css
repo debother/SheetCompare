@@ -78,6 +78,14 @@ html[data-theme='light'] .sc-shell .placeholder-slate-500::placeholder { color: 
   letter-spacing: -0.01em;
 }
 
+@media (max-width: 340px) {
+  .sc-header .sc-control {
+    gap: 0;
+    padding-inline: 0.625rem;
+    font-size: 0;
+  }
+}
+
 .sc-footer {
   background: #100f0e;
   border-color: #38332e;
