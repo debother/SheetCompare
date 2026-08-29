@@ -34,6 +34,19 @@ describe('CSV & TSV Parsing', () => {
     expect(parsed.rows[0]['notes']).toBe('Senior "Lead" Tech');
   });
 
+  it('handles quoted multiline and Unicode cells without delimiter loss', () => {
+    const parsed = parseTableText('id,note\n1,"Hello\n🌍"');
+    expect(parsed.rows[0]).toEqual({ id: '1', note: 'Hello\n🌍' });
+  });
+
+  it('documents intentional outer whitespace trimming and empty-row skipping', () => {
+    const parsed = parseTableText('id,name\n 1 , Alice \n,\n2,Bob');
+    expect(parsed.rows).toEqual([
+      { id: '1', name: 'Alice' },
+      { id: '2', name: 'Bob' },
+    ]);
+  });
+
   it('fails clearly on empty file', () => {
     expect(() => parseTableText('', { name: 'empty.csv' })).toThrow(ParseError);
     expect(() => parseTableText('   \n\n  \t  ')).toThrow(/empty/i);

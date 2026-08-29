@@ -1,0 +1,4 @@
+Geist Sans and Geist Pixel Square
+Source: https://github.com/vercel/geist-font
+Copyright Vercel, Inc. and contributors.
+License: SIL Open Font License 1.1 (see OFL.txt)

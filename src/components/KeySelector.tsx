@@ -1,5 +1,6 @@
 import React from 'react';
 import { KeyRound, ArrowRight } from 'lucide-react';
+import { useI18n } from '../i18n';
 
 interface KeySelectorProps {
   availableKeys: string[];
@@ -16,6 +17,7 @@ export const KeySelector: React.FC<KeySelectorProps> = ({
   onCompare,
   disabled = false,
 }) => {
+  const { t } = useI18n();
   return (
     <div className="bg-slate-950/80 border border-slate-800 rounded-xl p-4 sm:p-5 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
       <div className="flex items-center gap-3">
@@ -24,10 +26,10 @@ export const KeySelector: React.FC<KeySelectorProps> = ({
         </div>
         <div>
           <label htmlFor="key-select" className="text-sm font-semibold text-slate-200 block">
-            Select Primary Key Column
+            {t.keyTitle}
           </label>
           <p className="text-xs text-slate-400">
-            Rows from File A and File B will be uniquely matched using this column (e.g., ID, SKU, email).
+            {t.keyHelp}
           </p>
         </div>
       </div>
@@ -53,7 +55,7 @@ export const KeySelector: React.FC<KeySelectorProps> = ({
           disabled={disabled || !selectedKey}
           className="flex items-center justify-center gap-2 px-5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-sm transition-colors shadow-sm disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
         >
-          <span>Compare</span>
+          <span>{t.compare}</span>
           <ArrowRight className="w-4 h-4" />
         </button>
       </div>

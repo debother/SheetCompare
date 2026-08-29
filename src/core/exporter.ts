@@ -62,7 +62,7 @@ export function exportToMarkdown(result: DiffResult, tableA?: ParsedTable, table
 
   lines.push('');
   lines.push('---');
-  lines.push('*Generated locally with SheetCompare. Zero data leaves your browser.*');
+  lines.push('*Generated locally with SheetCompare. File contents are processed locally and are not uploaded by SheetCompare.*');
 
   return lines.join('\n');
 }

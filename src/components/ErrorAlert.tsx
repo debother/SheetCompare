@@ -1,5 +1,6 @@
 import React from 'react';
 import { AlertTriangle } from 'lucide-react';
+import { useI18n } from '../i18n';
 
 interface ErrorAlertProps {
   error: string;
@@ -8,6 +9,7 @@ interface ErrorAlertProps {
 }
 
 export const ErrorAlert: React.FC<ErrorAlertProps> = ({ error, details, onDismiss }) => {
+  const { t } = useI18n();
   return (
     <div className="bg-rose-950/50 border border-rose-800/80 rounded-xl p-4 sm:p-5 text-rose-200 shadow-lg">
       <div className="flex items-start gap-3">
@@ -16,7 +18,7 @@ export const ErrorAlert: React.FC<ErrorAlertProps> = ({ error, details, onDismis
         </div>
         <div className="flex-1 min-w-0">
           <h3 className="text-sm font-semibold text-rose-100 tracking-tight">
-            Comparison Error
+            {t.error}
           </h3>
           <p className="text-xs text-rose-300/90 mt-1 leading-relaxed">{error}</p>
 
@@ -37,7 +39,7 @@ export const ErrorAlert: React.FC<ErrorAlertProps> = ({ error, details, onDismis
             onClick={onDismiss}
             className="text-xs text-rose-400 hover:text-rose-200 transition-colors"
           >
-            Dismiss
+            {t.dismiss}
           </button>
         )}
       </div>

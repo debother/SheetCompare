@@ -2,10 +2,89 @@
 @tailwind components;
 @tailwind utilities;
 
+@font-face {
+  font-family: 'Geist';
+  src: url('/fonts/Geist-Variable.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Geist Pixel Square';
+  src: url('/fonts/GeistPixel-Square.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
 @layer base {
   body {
     @apply bg-slate-900 text-slate-100 font-sans antialiased min-h-screen selection:bg-indigo-500 selection:text-white;
+    letter-spacing: -0.01em;
+    font-family: 'Geist', ui-sans-serif, system-ui, sans-serif;
   }
+}
+
+/* Small Debother-family cues around the existing SheetCompare surface. */
+.sc-shell {
+  background: #151413;
+}
+
+html[data-theme='light'] .sc-shell { background: #f4f6f8; color: #17202b; }
+html[data-theme='light'] .sc-header { background: rgba(255,255,255,.94); border-color: #d9e0e7; }
+html[data-theme='light'] .sc-footer { background: #e9edf1; border-color: #d9e0e7; }
+html[data-theme='light'] .sc-shell .text-slate-100 { color: #17202b; }
+html[data-theme='light'] .sc-shell .bg-slate-950\/60,
+html[data-theme='light'] .sc-shell .bg-slate-950\/80 { background-color: rgba(255,255,255,.85); }
+html[data-theme='light'] .sc-shell .border-slate-800 { border-color: #d9e0e7; }
+html[data-theme='light'] .sc-shell .text-slate-400 { color: #52606d; }
+html[data-theme='light'] .sc-shell .text-slate-300 { color: #344250; }
+html[data-theme='light'] .sc-shell .text-white { color: #17202b; }
+html[data-theme='light'] .sc-shell .bg-slate-900,
+html[data-theme='light'] .sc-shell .bg-slate-900\/60,
+html[data-theme='light'] .sc-shell .bg-slate-900\/80,
+html[data-theme='light'] .sc-shell .bg-slate-950\/40 { background-color: #ffffff; }
+html[data-theme='light'] .sc-shell .border-slate-700 { border-color: #c7d0d9; }
+html[data-theme='light'] .sc-shell .placeholder-slate-500::placeholder { color: #6b7785; }
+
+.sc-header {
+  background: rgba(21, 20, 19, 0.94);
+  border-color: #38332e;
+}
+
+.sc-brand-mark {
+  background: #eadcc9;
+  border-color: #eadcc9;
+  color: #211d19;
+  border-radius: 0.45rem;
+}
+
+.sc-kicker {
+  font-family: 'Geist Pixel Square', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  letter-spacing: 0.08em;
+}
+
+.sc-control {
+  border-radius: 0.45rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.sc-footer {
+  background: #100f0e;
+  border-color: #38332e;
+}
+
+.sc-footer a {
+  text-underline-offset: 0.2em;
+}
+
+.sc-footer a:focus-visible,
+.sc-control:focus-visible,
+.sc-dropzone:focus-visible {
+  outline: 2px solid #d7b98c;
+  outline-offset: 3px;
 }
 
 /* Custom scrollbar for clean table diffs */

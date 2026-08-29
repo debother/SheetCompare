@@ -32,4 +32,11 @@ describe('Diff Exporter', () => {
     expect(csv).toContain('"ADDED"');
     expect(csv).toContain('Dev → Senior Dev');
   });
+
+  it('renders multiline changed values deterministically in Markdown', () => {
+    const a = parseTableText('id,note\n1,"old\nline"');
+    const b = parseTableText('id,note\n1,"new\nline"');
+    const result = computeTableDiff(a, b, 'id');
+    expect(exportToMarkdown(result, a, b)).toContain('`old line` → `new line`');
+  });
 });

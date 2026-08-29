@@ -11,8 +11,10 @@ import { ErrorAlert } from './components/ErrorAlert';
 import { useDiffWorker } from './workers/useDiffWorker';
 import { sampleFileA, sampleFileB } from './data/sampleData';
 import { Loader2 } from 'lucide-react';
+import { useI18n } from './i18n';
 
 export const App: React.FC = () => {
+  const { t, lang } = useI18n();
   const [fileA, setFileA] = useState<{ name: string; content: string; sizeBytes: number } | null>(null);
   const [fileB, setFileB] = useState<{ name: string; content: string; sizeBytes: number } | null>(null);
 
@@ -65,17 +67,22 @@ export const App: React.FC = () => {
   }, [fileA, fileB, tableA, tableB, isProcessing, error, runDiff]);
 
   return (
-    <div className="min-h-screen bg-slate-900 text-slate-100 flex flex-col font-sans">
+    <div className="sc-shell min-h-screen text-slate-100 flex flex-col font-sans">
       <Header onLoadSample={handleLoadSample} onReset={handleReset} hasFiles={Boolean(fileA || fileB)} />
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-7">
         <PrivacyNotice />
+        <p className="text-sm text-slate-400">{t.workflow}</p>
+        <div className="text-xs text-slate-500">
+          <p>{lang === 'de' ? 'Funktioniert mit CSV- und TSV-Dateien – einfachen Tabellendateien, die du z. B. aus Excel, Google Sheets oder Datenbanken exportieren kannst.' : 'Works with CSV and TSV files — plain-text tables exported from Excel, Google Sheets, databases, and similar tools.'}</p>
+          <p className="mt-0.5 font-mono text-[10px] uppercase tracking-wide">{lang === 'de' ? 'Nur CSV / TSV · keine Excel- (.xlsx) oder Word-Dateien' : 'CSV / TSV only · no Excel (.xlsx) or Word files'}</p>
+        </div>
 
         {/* Upload Dropzones */}
         <section aria-label="File Uploads" className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <FileUploadDropzone
-            badge="File A (Before)"
-            label="Original table baseline"
+            badge={t.fileABadge}
+            label={t.original}
             file={fileA}
             onFileSelect={(f) => {
               setFileA(f);
@@ -85,8 +92,8 @@ export const App: React.FC = () => {
             disabled={isProcessing}
           />
           <FileUploadDropzone
-            badge="File B (After)"
-            label="Updated table version"
+            badge={t.fileBBadge}
+            label={t.updated}
             file={fileB}
             onFileSelect={(f) => {
               setFileB(f);
@@ -121,7 +128,7 @@ export const App: React.FC = () => {
         {isProcessing && (
           <div className="flex flex-col items-center justify-center py-12 text-indigo-400 gap-3">
             <Loader2 className="w-8 h-8 animate-spin" />
-            <p className="text-sm font-medium text-slate-300">Processing tables locally in Web Worker...</p>
+            <p className="text-sm font-medium text-slate-300">{t.processing}</p>
           </div>
         )}
 
@@ -170,8 +177,14 @@ export const App: React.FC = () => {
         )}
       </main>
 
-      <footer className="border-t border-slate-800/80 bg-slate-950 py-4 px-4 sm:px-8 text-center text-xs text-slate-500">
-        <p>SheetCompare — 100% browser-based tabular diffing. Zero cloud storage or server uploads.</p>
+      <footer className="sc-footer border-t py-5 px-4 sm:px-8 text-center text-xs text-slate-500">
+        <p>{lang === 'de' ? 'SheetCompare. ' : 'SheetCompare. '}{t.privacy}</p>
+        <nav className="mt-2 flex flex-wrap justify-center gap-x-4 gap-y-1" aria-label="Footer links">
+          <a href={lang === 'de' ? 'https://debother.com/datenschutz/' : 'https://debother.com/privacy/'} className="hover:text-slate-300">{t.footerPrivacy}</a>
+          <a href={lang === 'de' ? 'https://debother.com/impressum/' : 'https://debother.com/imprint/'} className="hover:text-slate-300">{t.footerImprint}</a>
+          <a href="https://debother.com/" className="hover:text-slate-300">{t.madeBy}</a>
+          <a href="https://github.com/debother/SheetCompare" className="hover:text-slate-300">{t.github}</a>
+        </nav>
       </footer>
     </div>
   );

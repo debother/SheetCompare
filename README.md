@@ -6,7 +6,7 @@ Local-first CSV/TSV comparison in your browser.
 
 > **"Files are processed locally in your browser."**
 
-[![CI](https://github.com/FHoffarth/SheetCompare/actions/workflows/ci.yml/badge.svg)](https://github.com/FHoffarth/SheetCompare/actions/workflows/ci.yml)
+[![CI](https://github.com/debother/SheetCompare/actions/workflows/ci.yml/badge.svg)](https://github.com/debother/SheetCompare/actions/workflows/ci.yml)
 
 ---
 
@@ -28,7 +28,7 @@ SheetCompare is a focused tabular diffing tool. Drop two versions of a CSV or TS
 
 ```bash
 # Clone the repository
-git clone https://github.com/FHoffarth/SheetCompare.git
+git clone https://github.com/debother/SheetCompare.git
 cd SheetCompare
 
 # Install dependencies
@@ -105,7 +105,7 @@ npm test
 
 ## Privacy
 
-SheetCompare is built so user data never leaves the client device. However, local in-browser processing does not constitute an automated sensitive data filter or compliance certification. Users remain responsible for handling sensitive spreadsheets according to their organization's policies.
+SheetCompare is built so file contents are processed locally in the browser and are not uploaded by SheetCompare. Ordinary hosting may still process request metadata. This does not constitute an automated sensitive data filter or compliance certification. Users remain responsible for handling sensitive spreadsheets according to their organization's policies.
 
 ---
 

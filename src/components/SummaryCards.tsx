@@ -1,6 +1,7 @@
 import React from 'react';
 import { PlusCircle, MinusCircle, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { DiffSummary } from '../types/diff';
+import { useI18n } from '../i18n';
 
 interface SummaryCardsProps {
   summary: DiffSummary;
@@ -13,10 +14,11 @@ export const SummaryCards: React.FC<SummaryCardsProps> = ({
   activeFilter,
   onFilterSelect,
 }) => {
+  const { t } = useI18n();
   const cards = [
     {
       id: 'added' as const,
-      label: 'Added Rows',
+      label: `${t.added} ${t.key === 'Key' ? 'Rows' : 'Zeilen'}`,
       count: summary.added,
       icon: PlusCircle,
       textColor: 'text-emerald-400',
@@ -25,7 +27,7 @@ export const SummaryCards: React.FC<SummaryCardsProps> = ({
     },
     {
       id: 'removed' as const,
-      label: 'Removed Rows',
+      label: `${t.removed} ${t.key === 'Key' ? 'Rows' : 'Zeilen'}`,
       count: summary.removed,
       icon: MinusCircle,
       textColor: 'text-rose-400',
@@ -34,7 +36,7 @@ export const SummaryCards: React.FC<SummaryCardsProps> = ({
     },
     {
       id: 'changed' as const,
-      label: 'Changed Rows',
+      label: `${t.changed} ${t.key === 'Key' ? 'Rows' : 'Zeilen'}`,
       count: summary.changed,
       icon: AlertCircle,
       textColor: 'text-amber-400',
@@ -43,7 +45,7 @@ export const SummaryCards: React.FC<SummaryCardsProps> = ({
     },
     {
       id: 'unchanged' as const,
-      label: 'Unchanged Rows',
+      label: `${t.unchanged} ${t.key === 'Key' ? 'Rows' : 'Zeilen'}`,
       count: summary.unchanged,
       icon: CheckCircle2,
       textColor: 'text-slate-400',

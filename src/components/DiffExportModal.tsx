@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Download, Copy, Check, FileSpreadsheet, FileCode } from 'lucide-react';
 import { DiffResult, ParsedTable } from '../types/diff';
 import { exportToCsv, exportToMarkdown } from '../core/exporter';
+import { useI18n } from '../i18n';
 
 interface DiffExportControlsProps {
   result: DiffResult;
@@ -14,6 +15,7 @@ export const DiffExportControls: React.FC<DiffExportControlsProps> = ({
   tableA,
   tableB,
 }) => {
+  const { t } = useI18n();
   const [copiedMd, setCopiedMd] = useState(false);
   const [copiedCsv, setCopiedCsv] = useState(false);
 
@@ -61,7 +63,7 @@ export const DiffExportControls: React.FC<DiffExportControlsProps> = ({
           type="button"
           onClick={handleDownloadMarkdown}
           className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800 rounded-md transition-colors"
-          title="Download Markdown diff"
+          title={t.downloadMd}
         >
           <FileCode className="w-3.5 h-3.5 text-indigo-400" />
           <span>Markdown</span>
@@ -71,7 +73,7 @@ export const DiffExportControls: React.FC<DiffExportControlsProps> = ({
           type="button"
           onClick={handleCopyMarkdown}
           className="flex items-center px-2 py-1.5 text-xs text-slate-400 hover:text-white hover:bg-slate-800 rounded-md transition-colors border-l border-slate-800"
-          title="Copy Markdown to Clipboard"
+          title={t.copyMd}
         >
           {copiedMd ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
         </button>
@@ -83,7 +85,7 @@ export const DiffExportControls: React.FC<DiffExportControlsProps> = ({
           type="button"
           onClick={handleDownloadCsv}
           className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800 rounded-md transition-colors"
-          title="Download annotated CSV diff"
+          title={t.downloadCsv}
         >
           <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-400" />
           <span>CSV</span>
@@ -93,7 +95,7 @@ export const DiffExportControls: React.FC<DiffExportControlsProps> = ({
           type="button"
           onClick={handleCopyCsv}
           className="flex items-center px-2 py-1.5 text-xs text-slate-400 hover:text-white hover:bg-slate-800 rounded-md transition-colors border-l border-slate-800"
-          title="Copy CSV to Clipboard"
+          title={t.copyCsv}
         >
           {copiedCsv ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
         </button>

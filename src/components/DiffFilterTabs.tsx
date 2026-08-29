@@ -1,6 +1,7 @@
 import React from 'react';
 import { Search, Filter } from 'lucide-react';
 import { DiffSummary } from '../types/diff';
+import { useI18n } from '../i18n';
 
 interface DiffFilterTabsProps {
   activeFilter: 'all' | 'added' | 'removed' | 'changed' | 'unchanged';
@@ -21,12 +22,13 @@ export const DiffFilterTabs: React.FC<DiffFilterTabsProps> = ({
   onlyChangedColumns,
   onToggleChangedColumns,
 }) => {
+  const { t } = useI18n();
   const tabs = [
-    { id: 'all' as const, label: 'All Rows', count: summary.added + summary.removed + summary.changed + summary.unchanged },
-    { id: 'changed' as const, label: 'Changed', count: summary.changed },
-    { id: 'added' as const, label: 'Added', count: summary.added },
-    { id: 'removed' as const, label: 'Removed', count: summary.removed },
-    { id: 'unchanged' as const, label: 'Unchanged', count: summary.unchanged },
+    { id: 'all' as const, label: t.allRows, count: summary.added + summary.removed + summary.changed + summary.unchanged },
+    { id: 'changed' as const, label: t.changed, count: summary.changed },
+    { id: 'added' as const, label: t.added, count: summary.added },
+    { id: 'removed' as const, label: t.removed, count: summary.removed },
+    { id: 'unchanged' as const, label: t.unchanged, count: summary.unchanged },
   ];
 
   return (
@@ -68,7 +70,7 @@ export const DiffFilterTabs: React.FC<DiffFilterTabsProps> = ({
           />
           <span className="flex items-center gap-1">
             <Filter className="w-3 h-3 text-slate-400" />
-            Hide unchanged cols
+            {t.hideCols}
           </span>
         </label>
 
@@ -78,7 +80,7 @@ export const DiffFilterTabs: React.FC<DiffFilterTabsProps> = ({
             type="text"
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="Search rows..."
+            placeholder={t.search}
             className="w-full pl-8 pr-3 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-xs text-slate-200 placeholder-slate-500 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
           />
         </div>

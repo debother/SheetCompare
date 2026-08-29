@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { UploadCloud, FileText, X, CheckCircle2 } from 'lucide-react';
+import { useI18n } from '../i18n';
 
 interface FileUploadDropzoneProps {
   label: string;
@@ -18,6 +19,7 @@ export const FileUploadDropzone: React.FC<FileUploadDropzoneProps> = ({
   rowCount,
   disabled = false,
 }) => {
+  const { t } = useI18n();
   const [isDragOver, setIsDragOver] = useState(false);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
@@ -75,11 +77,20 @@ export const FileUploadDropzone: React.FC<FileUploadDropzoneProps> = ({
       </div>
 
       <div
+        role="button"
+        tabIndex={file || disabled ? -1 : 0}
+        aria-label={`${badge}: ${t.browse}`}
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
         onClick={() => !file && !disabled && inputRef.current?.click()}
-        className={`relative border-2 border-dashed rounded-xl p-5 transition-all flex flex-col items-center justify-center min-h-[160px] cursor-pointer ${
+        onKeyDown={(e) => {
+          if ((e.key === 'Enter' || e.key === ' ') && !file && !disabled) {
+            e.preventDefault();
+            inputRef.current?.click();
+          }
+        }}
+        className={`sc-dropzone relative border-2 border-dashed rounded-xl p-5 transition-all flex flex-col items-center justify-center min-h-[160px] cursor-pointer focus:outline-none focus-within:ring-2 focus-within:ring-indigo-500 ${
           isDragOver
             ? 'border-indigo-500 bg-indigo-950/20 shadow-inner'
             : file
@@ -122,7 +133,7 @@ export const FileUploadDropzone: React.FC<FileUploadDropzoneProps> = ({
                 if (inputRef.current) inputRef.current.value = '';
               }}
               className="p-1 rounded-md text-slate-400 hover:text-slate-200 hover:bg-slate-800 transition-colors"
-              title="Remove file"
+              title={t.remove}
             >
               <X className="w-4 h-4" />
             </button>
@@ -133,9 +144,9 @@ export const FileUploadDropzone: React.FC<FileUploadDropzoneProps> = ({
               <UploadCloud className="w-5 h-5" />
             </div>
             <p className="text-sm font-medium text-slate-200">
-              Drop CSV or TSV file here
+              {t.drop}
             </p>
-            <p className="text-xs text-slate-400 mt-1">or click to browse from device</p>
+            <p className="text-xs text-slate-400 mt-1">{t.browse}</p>
           </div>
         )}
       </div>
