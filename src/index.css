@@ -29,23 +29,30 @@
 /* Small Debother-family cues around the existing SheetCompare surface. */
 .sc-shell {
   background: #151413;
+  font-family: 'Geist', ui-sans-serif, system-ui, sans-serif;
 }
 
-html[data-theme='light'] .sc-shell { background: #f4f6f8; color: #17202b; }
-html[data-theme='light'] .sc-header { background: rgba(255,255,255,.94); border-color: #d9e0e7; }
-html[data-theme='light'] .sc-footer { background: #e9edf1; border-color: #d9e0e7; }
+/* Tailwind's font utilities otherwise win over the body declaration. */
+.sc-shell .font-sans,
+.sc-shell .font-mono {
+  font-family: 'Geist', ui-sans-serif, system-ui, sans-serif;
+}
+
+html[data-theme='light'] .sc-shell { background: #f3f5f7; color: #17202b; }
+html[data-theme='light'] .sc-header { background: rgba(255,255,255,.98); border-color: #cbd5df; box-shadow: 0 1px 0 rgba(23,32,43,.06); }
+html[data-theme='light'] .sc-footer { background: #e6ebf0; border-color: #cbd5df; }
 html[data-theme='light'] .sc-shell .text-slate-100 { color: #17202b; }
 html[data-theme='light'] .sc-shell .bg-slate-950\/60,
 html[data-theme='light'] .sc-shell .bg-slate-950\/80 { background-color: rgba(255,255,255,.85); }
 html[data-theme='light'] .sc-shell .border-slate-800 { border-color: #d9e0e7; }
-html[data-theme='light'] .sc-shell .text-slate-400 { color: #52606d; }
-html[data-theme='light'] .sc-shell .text-slate-300 { color: #344250; }
+html[data-theme='light'] .sc-shell .text-slate-400 { color: #43515f; }
+html[data-theme='light'] .sc-shell .text-slate-300 { color: #2e3b49; }
 html[data-theme='light'] .sc-shell .text-white { color: #17202b; }
 html[data-theme='light'] .sc-shell .bg-slate-900,
 html[data-theme='light'] .sc-shell .bg-slate-900\/60,
 html[data-theme='light'] .sc-shell .bg-slate-900\/80,
 html[data-theme='light'] .sc-shell .bg-slate-950\/40 { background-color: #ffffff; }
-html[data-theme='light'] .sc-shell .border-slate-700 { border-color: #c7d0d9; }
+html[data-theme='light'] .sc-shell .border-slate-700 { border-color: #b9c5d0; }
 html[data-theme='light'] .sc-shell .placeholder-slate-500::placeholder { color: #6b7785; }
 
 .sc-header {
