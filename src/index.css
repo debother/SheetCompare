@@ -26,6 +26,16 @@
   }
 }
 
+/* The body shows through on overscroll, so it carries the family canvas too
+   rather than Tailwind's cold slate. */
+body {
+  background: #151413;
+}
+
+html[data-theme='light'] body {
+  background: #f7f5ef;
+}
+
 /* Small Debother-family cues around the existing SheetCompare surface. */
 .sc-shell {
   background: #151413;
@@ -38,33 +48,157 @@
   font-family: 'Geist', ui-sans-serif, system-ui, sans-serif;
 }
 
-html[data-theme='light'] .sc-shell { background: #f3f5f7; color: #17202b; }
-html[data-theme='light'] .sc-header { background: rgba(255,255,255,.98); border-color: #cbd5df; box-shadow: 0 1px 0 rgba(23,32,43,.06); }
-html[data-theme='light'] .sc-footer { background: #e6ebf0; border-color: #cbd5df; }
-html[data-theme='light'] .sc-shell .text-slate-100 { color: #17202b; }
+/* Light mode reads from the same warm neutral canvas as debother.com (#f7f5ef),
+   not Tailwind's cold slate. Surfaces stay solid; borders stay quiet. */
+html[data-theme='light'] .sc-shell { background: #f7f5ef; color: #1a1815; }
+html[data-theme='light'] .sc-header { background: rgba(255,255,255,.97); border-color: #e2dcd1; box-shadow: 0 1px 0 rgba(26,24,21,.05); }
+html[data-theme='light'] .sc-footer { background: #efece4; border-color: #e2dcd1; }
+html[data-theme='light'] .sc-shell .text-slate-100 { color: #1a1815; }
 html[data-theme='light'] .sc-shell .bg-slate-950\/60,
-html[data-theme='light'] .sc-shell .bg-slate-950\/80 { background-color: rgba(255,255,255,.85); }
-html[data-theme='light'] .sc-shell .border-slate-800 { border-color: #d9e0e7; }
-html[data-theme='light'] .sc-shell .text-slate-400 { color: #43515f; }
-html[data-theme='light'] .sc-shell .text-slate-300 { color: #2e3b49; }
-html[data-theme='light'] .sc-shell .text-white { color: #17202b; }
+html[data-theme='light'] .sc-shell .bg-slate-950\/80 { background-color: #fffefb; }
+html[data-theme='light'] .sc-shell .border-slate-800 { border-color: #e6e0d6; }
+html[data-theme='light'] .sc-shell .text-slate-400 { color: #5c554a; }
+html[data-theme='light'] .sc-shell .text-slate-300 { color: #3a352d; }
+html[data-theme='light'] .sc-shell .text-slate-200 { color: #241f1a; }
+html[data-theme='light'] .sc-shell .text-white { color: #1a1815; }
 html[data-theme='light'] .sc-shell .bg-slate-900,
 html[data-theme='light'] .sc-shell .bg-slate-900\/60,
 html[data-theme='light'] .sc-shell .bg-slate-900\/80,
 html[data-theme='light'] .sc-shell .bg-slate-950\/40 { background-color: #ffffff; }
-html[data-theme='light'] .sc-shell .border-slate-700 { border-color: #b9c5d0; }
-html[data-theme='light'] .sc-shell .placeholder-slate-500::placeholder { color: #6b7785; }
+html[data-theme='light'] .sc-shell .border-slate-700 { border-color: #d5cdc0; }
+html[data-theme='light'] .sc-shell .bg-slate-800 { background-color: #efece4; }
+html[data-theme='light'] .sc-shell .placeholder-slate-500::placeholder { color: #7d7466; }
 
 .sc-header {
-  background: rgba(21, 20, 19, 0.94);
-  border-color: #38332e;
+  background: #1a1817;
+  border-color: #35302a;
 }
 
+/* --- header identity: the wordmark leads, everything else recedes -------- */
+.sc-wordmark {
+  font-family: 'Geist', ui-sans-serif, system-ui, sans-serif;
+  font-weight: 720;
+  font-size: 1.3125rem;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: #f7f3ec;
+  margin: 0;
+}
+
+.sc-identity__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.125rem 0.5rem;
+  margin-top: 0.125rem;
+}
+
+.sc-tagline {
+  font-size: 0.75rem;
+  font-weight: 450;
+  color: #a89c8f;
+}
+
+.sc-madeby {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: #7d7264;
+  text-underline-offset: 0.2em;
+  white-space: nowrap;
+  transition: color 0.15s ease;
+}
+
+.sc-madeby:hover {
+  color: #d7ccbc;
+  text-decoration: underline;
+}
+
+/* --- header utilities: one calm row, all controls the same height ------- */
+.sc-utilities > * {
+  height: 1.875rem;
+}
+
+.sc-segmented {
+  display: inline-flex;
+  align-items: stretch;
+  padding: 2px;
+  gap: 2px;
+  border: 1px solid #35302a;
+  border-radius: 0.5rem;
+  background: #221f1c;
+}
+
+.sc-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.875rem;
+  border: 1px solid #35302a;
+  border-radius: 0.5rem;
+  background: #221f1c;
+  color: #a89c8f;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+.sc-icon-btn:hover {
+  background: #2b2723;
+  color: #f4efe7;
+}
+
+html[data-theme='light'] .sc-shell .sc-wordmark { color: #1a1815; }
+html[data-theme='light'] .sc-shell .sc-tagline { color: #5c554a; }
+html[data-theme='light'] .sc-shell .sc-madeby { color: #837a6c; }
+html[data-theme='light'] .sc-shell .sc-madeby:hover { color: #2b251d; }
+html[data-theme='light'] .sc-shell .sc-segmented { background: #f4f0e7; border-color: #e2dcd1; }
+html[data-theme='light'] .sc-shell .sc-icon-btn { background: #f4f0e7; border-color: #e2dcd1; color: #6b6459; }
+html[data-theme='light'] .sc-shell .sc-icon-btn:hover { background: #e9e2d6; color: #2b251d; }
+
 .sc-brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
   background: #eadcc9;
-  border-color: #eadcc9;
-  color: #211d19;
-  border-radius: 0.45rem;
+  border: 1px solid #d9c8b0;
+  color: #4b3f77;
+  border-radius: 0.5rem;
+}
+
+html[data-theme='light'] .sc-shell .sc-brand-mark {
+  background: #efe7d8;
+  border-color: #ded2bd;
+  color: #4b3f77;
+}
+
+/* Geist Variable ships 100-900. At a flat 400 the light canvas reads thin, so
+   the weight scale is raised a step. Family, size, colour and layout are
+   untouched; only weight moves. */
+.sc-shell {
+  font-weight: 450;
+}
+
+.sc-shell .sc-privacy {
+  font-weight: 450;
+}
+
+.sc-shell .sc-privacy__lead {
+  font-weight: 600;
+}
+
+.sc-shell .sc-footer {
+  font-weight: 450;
+}
+
+/* Labels, section badges and the upload call to action. */
+.sc-shell .font-medium,
+.sc-shell .font-semibold {
+  font-weight: 600;
+}
+
+/* The product title carries the top of the hierarchy on its own. */
+.sc-shell h1.font-semibold {
+  font-weight: 680;
 }
 
 .sc-kicker {
@@ -73,17 +207,119 @@ html[data-theme='light'] .sc-shell .placeholder-slate-500::placeholder { color: 
 }
 
 .sc-control {
-  border-radius: 0.45rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  padding-inline: 0.75rem;
+  border-radius: 0.5rem;
+  font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: -0.01em;
+  white-space: nowrap;
+  transition: color 0.15s ease, background 0.15s ease;
 }
 
-@media (max-width: 340px) {
-  .sc-header .sc-control {
-    gap: 0;
-    padding-inline: 0.625rem;
-    font-size: 0;
-  }
+/* Kept for non-header use: the violet accent treatment is no longer applied
+   to the header's sample action, which is deliberately secondary. */
+.sc-control--accent {
+  background: #2b2440;
+  border-color: #4a3f6b;
+  color: #d7ccf5;
+}
+
+.sc-control--accent:hover {
+  background: #342b4d;
+}
+
+html[data-theme='light'] .sc-shell .sc-control--accent {
+  background: #efeafa;
+  border-color: #cdc0ee;
+  color: #463280;
+}
+
+html[data-theme='light'] .sc-shell .sc-control--accent:hover {
+  background: #e7e0f7;
+}
+
+.sc-control--quiet {
+  background: #262320;
+  border-color: #3a342d;
+  color: #cfc7bb;
+}
+
+.sc-control--quiet:hover {
+  background: #2f2b27;
+}
+
+html[data-theme='light'] .sc-shell .sc-control--quiet {
+  background: #ffffff;
+  border-color: #d5cdc0;
+  color: #3a352d;
+}
+
+html[data-theme='light'] .sc-shell .sc-control--quiet:hover {
+  background: #f4f1ea;
+}
+
+/* Language pills and the theme toggle read from the warm family palette
+   rather than Tailwind slate, and the toggle gets a fixed square box so its
+   glyph cannot clip at narrow widths. */
+.sc-lang {
+  display: inline-flex;
+  align-items: center;
+  padding-inline: 0.4375rem;
+  border-radius: 0.375rem;
+  color: #8f857b;
+  font-weight: 600;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+.sc-lang:hover {
+  color: #ddd4c8;
+}
+
+.sc-lang--active {
+  background: #3a332b;
+  color: #f4efe7;
+}
+
+html[data-theme='light'] .sc-shell .sc-lang {
+  color: #6b6459;
+}
+
+html[data-theme='light'] .sc-shell .sc-lang:hover {
+  color: #2b251d;
+}
+
+html[data-theme='light'] .sc-shell .sc-lang--active {
+  background: #e4dccd;
+  color: #2b251d;
+}
+
+.sc-theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  font-size: 0.9375rem;
+  line-height: 1;
+  color: #a89c8f;
+}
+
+.sc-theme-toggle:hover {
+  color: #f4efe7;
+  background: #2b2620;
+}
+
+html[data-theme='light'] .sc-shell .sc-theme-toggle {
+  color: #6b6459;
+}
+
+html[data-theme='light'] .sc-shell .sc-theme-toggle:hover {
+  color: #2b251d;
+  background: #e9e2d6;
 }
 
 .sc-footer {
@@ -95,11 +331,43 @@ html[data-theme='light'] .sc-shell .placeholder-slate-500::placeholder { color: 
   text-underline-offset: 0.2em;
 }
 
-.sc-footer a:focus-visible,
-.sc-control:focus-visible,
-.sc-dropzone:focus-visible {
+/* The privacy line is a statement, not a disabled control: it gets a solid
+   surface and text that holds its own against the canvas. */
+.sc-privacy {
+  background: #1d1b19;
+  border-color: #3a342d;
+  color: #b8afa2;
+}
+
+.sc-privacy__lead { color: #e4ded5; }
+
+html[data-theme='light'] .sc-shell .sc-privacy {
+  background: #fffefb;
+  border-color: #e2dcd1;
+  color: #4a443c;
+}
+
+html[data-theme='light'] .sc-shell .sc-privacy__lead { color: #1a1815; }
+
+/* Scoped through .sc-shell so the family focus ring outranks Tailwind's
+   utility outline rather than losing the cascade to it. */
+.sc-shell .sc-footer a:focus-visible,
+.sc-shell .sc-madeby:focus-visible,
+.sc-shell .sc-lang:focus-visible,
+.sc-shell .sc-icon-btn:focus-visible,
+.sc-shell .sc-control:focus-visible,
+.sc-shell .sc-dropzone:focus-visible {
   outline: 2px solid #d7b98c;
   outline-offset: 3px;
+}
+
+html[data-theme='light'] .sc-shell .sc-footer a:focus-visible,
+html[data-theme='light'] .sc-shell .sc-madeby:focus-visible,
+html[data-theme='light'] .sc-shell .sc-lang:focus-visible,
+html[data-theme='light'] .sc-shell .sc-icon-btn:focus-visible,
+html[data-theme='light'] .sc-shell .sc-control:focus-visible,
+html[data-theme='light'] .sc-shell .sc-dropzone:focus-visible {
+  outline-color: #8a6d3f;
 }
 
 /* Custom scrollbar for clean table diffs */
@@ -109,14 +377,14 @@ html[data-theme='light'] .sc-shell .placeholder-slate-500::placeholder { color: 
 }
 
 ::-webkit-scrollbar-track {
-  background: rgba(15, 23, 42, 0.6);
+  background: rgba(29, 27, 25, 0.6);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(100, 116, 139, 0.4);
+  background: rgba(140, 130, 118, 0.45);
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(100, 116, 139, 0.7);
+  background: rgba(140, 130, 118, 0.75);
 }
