@@ -5,7 +5,7 @@
 We take the security of SheetCompare seriously. If you discover a security vulnerability, please report it privately rather than opening a public issue.
 
 ### Private Reporting Channel
-Please report security vulnerabilities through [GitHub Security Advisories](https://github.com/FHoffarth/SheetCompare/security/advisories/new).
+Please report security vulnerabilities through [GitHub Security Advisories](https://github.com/debother/SheetCompare/security/advisories/new).
 
 Please include:
 - A description of the issue and potential impact
