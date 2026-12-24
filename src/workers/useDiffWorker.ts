@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { DiffResult, ParsedTable, WorkerOutputMessage } from '../types/diff';
-import { parseTableText } from '../core/parser';
-import { computeTableDiff, getCommonKeyColumns } from '../core/diffEngine';
+import { WorkerInputMessage, WorkerOutputMessage } from '../types/diff';
+import { compareFiles, comparisonStateFrom, ComparisonState, EMPTY_COMPARISON } from '../core/compare';
+import { computeTableDiff } from '../core/diffEngine';
 
 interface FileState {
   name: string;
@@ -9,15 +9,8 @@ interface FileState {
   sizeBytes: number;
 }
 
-export interface UseDiffWorkerReturn {
+export interface UseDiffWorkerReturn extends ComparisonState {
   isProcessing: boolean;
-  tableA: ParsedTable | null;
-  tableB: ParsedTable | null;
-  availableKeys: string[];
-  selectedKey: string;
-  diffResult: DiffResult | null;
-  error: string | null;
-  errorDetails?: string[];
   runDiff: (fileA: FileState, fileB: FileState, keyColumn?: string) => void;
   setKey: (key: string) => void;
   reset: () => void;
@@ -25,16 +18,11 @@ export interface UseDiffWorkerReturn {
 
 export function useDiffWorker(): UseDiffWorkerReturn {
   const [isProcessing, setIsProcessing] = useState(false);
-  const [tableA, setTableA] = useState<ParsedTable | null>(null);
-  const [tableB, setTableB] = useState<ParsedTable | null>(null);
-  const [availableKeys, setAvailableKeys] = useState<string[]>([]);
-  const [selectedKey, setSelectedKey] = useState<string>('');
-  const [diffResult, setDiffResult] = useState<DiffResult | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [errorDetails, setErrorDetails] = useState<string[] | undefined>(undefined);
+  const [comparison, setComparison] = useState<ComparisonState>(EMPTY_COMPARISON);
 
   const workerRef = useRef<Worker | null>(null);
-  const lastFilesRef = useRef<{ fileA: FileState; fileB: FileState } | null>(null);
+  // Only the answer to the latest request counts. A reset makes a running one obsolete.
+  const requestIdRef = useRef(0);
 
   useEffect(() => {
     try {
@@ -43,36 +31,14 @@ export function useDiffWorker(): UseDiffWorkerReturn {
         workerRef.current = worker;
 
         worker.onmessage = (e: MessageEvent<WorkerOutputMessage>) => {
+          if (e.data.requestId !== requestIdRef.current) return;
           setIsProcessing(false);
-          const data = e.data;
-
-          if (data.type === 'SUCCESS') {
-            setTableA(data.tableA);
-            setTableB(data.tableB);
-            setAvailableKeys(data.availableKeys);
-            if (data.result) {
-              setSelectedKey(data.result.keyColumn);
-              setDiffResult(data.result);
-            }
-            setError(null);
-            setErrorDetails(undefined);
-          } else {
-            setError(data.error);
-            setErrorDetails(data.details);
-            setDiffResult(null);
-            if (data.recovery) {
-              setTableA(data.recovery.tableA);
-              setTableB(data.recovery.tableB);
-              setAvailableKeys(data.recovery.availableKeys);
-              setSelectedKey(data.recovery.keyColumn);
-            }
-          }
+          setComparison(comparisonStateFrom(e.data));
         };
 
         worker.onerror = (err) => {
           setIsProcessing(false);
-          setError(`Worker Error: ${err.message || 'Unknown worker fault'}`);
-          setDiffResult(null);
+          setComparison({ ...EMPTY_COMPARISON, error: `Worker Error: ${err.message || 'Unknown worker fault'}` });
         };
       }
     } catch {
@@ -86,92 +52,36 @@ export function useDiffWorker(): UseDiffWorkerReturn {
     };
   }, []);
 
-  const runDiff = useCallback((fileA: FileState, fileB: FileState, keyOverride?: string) => {
-    setIsProcessing(true);
-    setError(null);
-    setErrorDetails(undefined);
-    lastFilesRef.current = { fileA, fileB };
+  const runDiff = useCallback((fileA: FileState, fileB: FileState, keyColumn?: string) => {
+    const request: WorkerInputMessage = { type: 'COMPARE', requestId: ++requestIdRef.current, fileA, fileB, keyColumn };
+    setComparison(current => ({ ...current, error: null, errorDetails: undefined }));
 
     if (workerRef.current) {
-      workerRef.current.postMessage({
-        type: 'COMPARE',
-        fileA,
-        fileB,
-        keyColumn: keyOverride || selectedKey || undefined,
-      });
+      setIsProcessing(true);
+      workerRef.current.postMessage(request);
     } else {
-      // Direct execution fallback
-      try {
-        const parsedA = parseTableText(fileA.content, { name: fileA.name, sizeBytes: fileA.sizeBytes });
-        const parsedB = parseTableText(fileB.content, { name: fileB.name, sizeBytes: fileB.sizeBytes });
-        const commonKeys = getCommonKeyColumns(parsedA, parsedB);
-
-        if (commonKeys.length === 0) {
-          setError(`No matching columns found between "${fileA.name}" and "${fileB.name}".`);
-          setIsProcessing(false);
-          return;
-        }
-
-        const key = keyOverride || (commonKeys.includes(selectedKey) ? selectedKey : commonKeys[0]);
-
-        // Set before the diff, so another key can be chosen when this one fails.
-        setTableA(parsedA);
-        setTableB(parsedB);
-        setAvailableKeys(commonKeys);
-        setSelectedKey(key);
-        const result = computeTableDiff(parsedA, parsedB, key);
-        setDiffResult(result);
-      } catch (err: any) {
-        setError(err.message || 'Error parsing or diffing tables.');
-        if (err.details) setErrorDetails(err.details);
-        setDiffResult(null);
-      } finally {
-        setIsProcessing(false);
-      }
+      setComparison(comparisonStateFrom(compareFiles(request)));
     }
-  }, [selectedKey]);
-
-  const setKey = useCallback((newKey: string) => {
-    setSelectedKey(newKey);
-    if (tableA && tableB) {
-      try {
-        setIsProcessing(true);
-        const result = computeTableDiff(tableA, tableB, newKey);
-        setDiffResult(result);
-        setError(null);
-        setErrorDetails(undefined);
-      } catch (err: any) {
-        setError(err.message || 'Error recomputing diff.');
-        if (err.details) setErrorDetails(err.details);
-        setDiffResult(null);
-      } finally {
-        setIsProcessing(false);
-      }
-    }
-  }, [tableA, tableB]);
-
-  const reset = useCallback(() => {
-    setTableA(null);
-    setTableB(null);
-    setAvailableKeys([]);
-    setSelectedKey('');
-    setDiffResult(null);
-    setError(null);
-    setErrorDetails(undefined);
-    lastFilesRef.current = null;
   }, []);
 
-  return {
-    isProcessing,
-    tableA,
-    tableB,
-    availableKeys,
-    selectedKey,
-    diffResult,
-    error,
-    errorDetails,
-    runDiff,
-    setKey,
-    reset,
-  };
+  const setKey = useCallback((newKey: string) => {
+    setComparison(current => {
+      const { tableA, tableB } = current;
+      if (!tableA || !tableB) return current;
+      const next = { ...current, selectedKey: newKey, diffResult: null, error: null, errorDetails: undefined };
+      try {
+        return { ...next, diffResult: computeTableDiff(tableA, tableB, newKey) };
+      } catch (err: any) {
+        return { ...next, error: err.message || 'Error recomputing diff.', errorDetails: err.details };
+      }
+    });
+  }, []);
+
+  const reset = useCallback(() => {
+    requestIdRef.current++;
+    setIsProcessing(false);
+    setComparison(EMPTY_COMPARISON);
+  }, []);
+
+  return { isProcessing, ...comparison, runDiff, setKey, reset };
 }

@@ -1,7 +1,7 @@
-import React, { useRef, useState } from 'react';
+import React, { useId, useRef, useState } from 'react';
 import { UploadCloud, FileText, X, CheckCircle2 } from 'lucide-react';
 import { useI18n } from '../i18n';
-import { decodeTableBytes } from '../core/decode';
+import { decodeTableBytes, SELECTABLE_ENCODINGS, TextEncodingLabel } from '../core/decode';
 import type { LoadedFile } from '../types/diff';
 
 interface FileUploadDropzoneProps {
@@ -11,6 +11,21 @@ interface FileUploadDropzoneProps {
   onFileSelect: (file: LoadedFile | null) => void;
   rowCount?: number;
   disabled?: boolean;
+}
+
+const ENCODING_NAMES: Record<TextEncodingLabel, string> = {
+  'windows-1252': 'Windows-1252 (Western Europe)',
+  'windows-1250': 'Windows-1250 (Central Europe)',
+  'windows-1251': 'Windows-1251 (Cyrillic)',
+  macintosh: 'Mac Roman',
+  'utf-8': 'UTF-8',
+  'utf-16le': 'UTF-16 LE',
+  'utf-16be': 'UTF-16 BE',
+};
+
+interface SourceFile {
+  name: string;
+  bytes: ArrayBuffer;
 }
 
 export const FileUploadDropzone: React.FC<FileUploadDropzoneProps> = ({
@@ -24,6 +39,13 @@ export const FileUploadDropzone: React.FC<FileUploadDropzoneProps> = ({
   const { t } = useI18n();
   const [isDragOver, setIsDragOver] = useState(false);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const encodingId = useId();
+  // Kept so the same bytes can be decoded again with another encoding
+  const [source, setSource] = useState<SourceFile | null>(null);
+  const [failure, setFailure] = useState<'encoding' | 'read' | null>(null);
+
+  const canChooseEncoding =
+    source !== null && (file ? file.encodingSource === 'assumed' || file.encodingSource === 'chosen' : failure === 'encoding');
 
   const handleDragOver = (e: React.DragEvent) => {
     e.preventDefault();
@@ -34,16 +56,25 @@ export const FileUploadDropzone: React.FC<FileUploadDropzoneProps> = ({
     setIsDragOver(false);
   };
 
+  const load = (next: SourceFile, chosen?: TextEncodingLabel) => {
+    setSource(next);
+    try {
+      const { text, encoding, source: encodingSource } = decodeTableBytes(next.bytes, chosen);
+      setFailure(null);
+      onFileSelect({ name: next.name, content: text, sizeBytes: next.bytes.byteLength, encoding, encodingSource });
+    } catch {
+      setFailure('encoding');
+      onFileSelect(null);
+    }
+  };
+
   const processFile = (f: File) => {
     const reader = new FileReader();
-    reader.onload = (e) => {
-      const { text, encoding } = decodeTableBytes(e.target?.result as ArrayBuffer);
-      onFileSelect({
-        name: f.name,
-        content: text,
-        sizeBytes: f.size,
-        encoding,
-      });
+    reader.onload = () => load({ name: f.name, bytes: reader.result as ArrayBuffer });
+    reader.onerror = () => {
+      setSource({ name: f.name, bytes: new ArrayBuffer(0) });
+      setFailure('read');
+      onFileSelect(null);
     };
     reader.readAsArrayBuffer(f);
   };
@@ -61,6 +92,7 @@ export const FileUploadDropzone: React.FC<FileUploadDropzoneProps> = ({
   const handleFileInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files.length > 0) {
       processFile(e.target.files[0]);
+      e.target.value = ''; // so the same file can be picked again
     }
   };
 
@@ -133,8 +165,8 @@ export const FileUploadDropzone: React.FC<FileUploadDropzoneProps> = ({
               type="button"
               onClick={(e) => {
                 e.stopPropagation();
+                setSource(null);
                 onFileSelect(null);
-                if (inputRef.current) inputRef.current.value = '';
               }}
               className="p-1 rounded-md text-slate-400 hover:text-slate-200 hover:bg-slate-800 transition-colors"
               title={t.remove}
@@ -154,6 +186,34 @@ export const FileUploadDropzone: React.FC<FileUploadDropzoneProps> = ({
           </div>
         )}
       </div>
+
+      {!file && source && failure && (
+        <p role="alert" className="sc-encoding-error mt-2 text-xs">
+          <strong>{source.name}</strong> {failure === 'encoding' ? t.encodingFailed : t.readFailed}
+        </p>
+      )}
+
+      {canChooseEncoding && (
+        <div className="sc-encoding mt-2 text-xs">
+          <label htmlFor={encodingId} className="mr-2 font-medium">{t.encoding}</label>
+          <select
+            id={encodingId}
+            value={file?.encoding ?? ''}
+            onChange={(e) => source && load(source, e.target.value as TextEncodingLabel)}
+            disabled={disabled}
+            aria-describedby={file?.encodingSource === 'assumed' ? `${encodingId}-hint` : undefined}
+            className="border rounded-lg px-2 py-1"
+          >
+            {!file && <option value="" disabled>{t.encodingChoose}</option>}
+            {SELECTABLE_ENCODINGS.map((name) => (
+              <option key={name} value={name}>{ENCODING_NAMES[name]}</option>
+            ))}
+          </select>
+          {file?.encodingSource === 'assumed' && (
+            <p id={`${encodingId}-hint`} className="mt-1">{t.encodingAssumed}</p>
+          )}
+        </div>
+      )}
     </div>
   );
 };

@@ -1,3 +1,5 @@
+import type { EncodingSource, TextEncodingLabel } from '../core/decode';
+
 export type ChangeType = 'added' | 'removed' | 'changed' | 'unchanged';
 
 export type RowRecord = Record<string, string>;
@@ -16,7 +18,8 @@ export interface LoadedFile {
   content: string;
   sizeBytes: number;
   /** Set for files read from disk. Absent for the built-in sample. */
-  encoding?: string;
+  encoding?: TextEncodingLabel;
+  encodingSource?: EncodingSource;
 }
 
 export interface CellDiff {
@@ -52,6 +55,7 @@ export interface DiffResult {
 
 export interface WorkerInputMessage {
   type: 'COMPARE';
+  requestId?: number;
   fileA: { content: string; name: string; sizeBytes?: number };
   fileB: { content: string; name: string; sizeBytes?: number };
   keyColumn?: string;
@@ -59,14 +63,16 @@ export interface WorkerInputMessage {
 
 export interface WorkerSuccessMessage {
   type: 'SUCCESS';
+  requestId?: number;
   tableA: ParsedTable;
   tableB: ParsedTable;
   availableKeys: string[];
-  result?: DiffResult;
+  result: DiffResult;
 }
 
 export interface WorkerErrorMessage {
   type: 'ERROR';
+  requestId?: number;
   error: string;
   code?: 'EMPTY_FILE' | 'INVALID_CSV' | 'MISSING_KEY' | 'DUPLICATE_KEY' | 'SCHEMA_MISMATCH' | 'NO_HEADERS' | 'EMPTY_TABLE' | 'GENERAL';
   details?: string[];

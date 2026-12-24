@@ -56,7 +56,7 @@ Open `http://localhost:5173` in your browser.
 - **Filter & Search**: Instant filtering by status and text query across all columns.
 - **Diff Export**: Copy or download diff reports in GitHub-flavored Markdown table format or annotated CSV.
 - **Strict Error Handling**: Explicit errors for duplicate or empty primary keys, rows with more cells than headers, empty files, missing headers, and schema mismatches. After a key error you can pick another key column.
-- **Encodings**: UTF-8, UTF-16 with BOM, and Windows-1252 (the default CSV export of Excel in Germany). Anything other than UTF-8 is shown next to the file size.
+- **Encodings**: UTF-8, UTF-16 with BOM, and Windows-1252 (the default CSV export of Excel in Germany). Anything other than UTF-8 is shown next to the file size. Windows-1252 cannot be proven from the bytes, so it is labelled as an assumption and you can pick another encoding. Files that contradict their own byte order mark are rejected instead of guessed.
 
 ---
 
