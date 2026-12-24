@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderToString } from 'react-dom/server';
 import { I18nProvider, useI18n } from '../i18n';
+import { removeLegacyPreferences } from '../legacyStorage';
 
 const root = join(__dirname, '..', '..');
 const srcDir = join(root, 'src');
@@ -26,9 +27,32 @@ const forbidden: Array<[string, RegExp]> = [
 ];
 
 describe('privacy: no storage and no network in application code', () => {
-  it.each(forbidden)('no source file uses %s', (_name, pattern) => {
-    const hits = sourceFiles(srcDir).filter((file) => pattern.test(readFileSync(file, 'utf8')));
+  it.each(forbidden)('no source file uses %s', (name, pattern) => {
+    const hits = sourceFiles(srcDir)
+      .filter((file) => !(name === 'localStorage' && file === join(srcDir, 'legacyStorage.ts')))
+      .filter((file) => pattern.test(readFileSync(file, 'utf8')));
     expect(hits).toEqual([]);
+  });
+});
+
+describe('privacy: entries left by older versions', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('only ever calls localStorage.removeItem', () => {
+    const code = readFileSync(join(srcDir, 'legacyStorage.ts'), 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, '');
+    expect(code.match(/\blocalStorage\b[.\w]*/g)).toEqual(['localStorage.removeItem']);
+  });
+
+  it('removes the two old keys and leaves everything else alone', () => {
+    const store = new Map([['sheetcompare-language', 'de'], ['sheetcompare-theme', 'dark'], ['something-else', 'keep']]);
+    vi.stubGlobal('window', { localStorage: { removeItem: (key: string) => store.delete(key) } });
+    removeLegacyPreferences();
+    expect([...store.keys()]).toEqual(['something-else']);
+  });
+
+  it('does not break the app when storage is blocked', () => {
+    vi.stubGlobal('window', { get localStorage() { throw new Error('SecurityError'); } });
+    expect(() => removeLegacyPreferences()).not.toThrow();
   });
 });
 
