@@ -10,8 +10,15 @@ export const SELECTABLE_ENCODINGS = [
 
 export type TextEncodingLabel = (typeof SELECTABLE_ENCODINGS)[number];
 
-/** How sure the encoding is: proven by the bytes, assumed, or picked by the user. */
-export type EncodingSource = 'detected' | 'assumed' | 'chosen';
+/**
+ * Where the encoding comes from: stated by a byte order mark, likely because the bytes
+ * are valid UTF-8, assumed, or picked by the user. Only a mark states the encoding:
+ * "Ã¼" in Windows-1252 and "ü" in UTF-8 are the same two bytes.
+ */
+export type EncodingSource = 'marked' | 'likely' | 'assumed' | 'chosen';
+
+/** Without a byte order mark the user may know better than the bytes. */
+export const canOverrideEncoding = (source: EncodingSource) => source !== 'marked';
 
 export interface DecodedText {
   text: string;
@@ -63,11 +70,11 @@ export function decodeTableBytes(buffer: ArrayBuffer, chosen?: TextEncodingLabel
     : hasUtf8Bom(bytes) ? 'utf-8'
     : null;
   if (marked) {
-    return { text: decodeStrict(bytes, marked), encoding: marked, source: 'detected' };
+    return { text: decodeStrict(bytes, marked), encoding: marked, source: 'marked' };
   }
 
   try {
-    return { text: decodeStrict(bytes, 'utf-8'), encoding: 'utf-8', source: 'detected' };
+    return { text: decodeStrict(bytes, 'utf-8'), encoding: 'utf-8', source: 'likely' };
   } catch {
     return { text: decodeStrict(bytes, 'windows-1252'), encoding: 'windows-1252', source: 'assumed' };
   }

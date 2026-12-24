@@ -1,7 +1,7 @@
 import React, { useId, useRef, useState } from 'react';
 import { UploadCloud, FileText, X, CheckCircle2 } from 'lucide-react';
 import { useI18n } from '../i18n';
-import { decodeTableBytes, SELECTABLE_ENCODINGS, TextEncodingLabel } from '../core/decode';
+import { canOverrideEncoding, decodeTableBytes, SELECTABLE_ENCODINGS, TextEncodingLabel } from '../core/decode';
 import type { LoadedFile } from '../types/diff';
 
 interface FileUploadDropzoneProps {
@@ -45,7 +45,7 @@ export const FileUploadDropzone: React.FC<FileUploadDropzoneProps> = ({
   const [failure, setFailure] = useState<'encoding' | 'read' | null>(null);
 
   const canChooseEncoding =
-    source !== null && (file ? file.encodingSource === 'assumed' || file.encodingSource === 'chosen' : failure === 'encoding');
+    source !== null && (file ? file.encodingSource !== undefined && canOverrideEncoding(file.encodingSource) : failure === 'encoding');
 
   const handleDragOver = (e: React.DragEvent) => {
     e.preventDefault();

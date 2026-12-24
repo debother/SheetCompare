@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { decodeTableBytes, DecodeError } from '../core/decode';
+import { canOverrideEncoding, decodeTableBytes, DecodeError } from '../core/decode';
 import { compareFiles, comparisonStateFrom } from '../core/compare';
 import type { WorkerInputMessage } from '../types/diff';
 
@@ -20,17 +20,28 @@ describe('Strict decoding', () => {
     expect(() => decodeTableBytes(buffer(0xef, 0xbb, 0xbf, 0x4d, 0xfc, 0x6c))).toThrow(DecodeError);
   });
 
-  it('marks Windows-1252 as assumed and proven encodings as detected', () => {
+  it('tells a stated encoding from a likely and an assumed one', () => {
     expect(decodeTableBytes(buffer(0x4d, 0xfc)).source).toBe('assumed');
-    expect(decodeTableBytes(buffer(0xc3, 0xbc)).source).toBe('detected');
-    expect(decodeTableBytes(buffer(0xef, 0xbb, 0xbf, 0x41))).toEqual({ text: 'A', encoding: 'utf-8', source: 'detected' });
-    expect(decodeTableBytes(buffer(0xff, 0xfe, 0x41, 0x00)).source).toBe('detected');
+    expect(decodeTableBytes(buffer(0xc3, 0xbc)).source).toBe('likely');
+    expect(decodeTableBytes(buffer(0xef, 0xbb, 0xbf, 0x41))).toEqual({ text: 'A', encoding: 'utf-8', source: 'marked' });
+    expect(decodeTableBytes(buffer(0xff, 0xfe, 0x41, 0x00)).source).toBe('marked');
   });
 
   it('decodes with the encoding the user picked', () => {
     // 0xB3 is "³" in Windows-1252 and "ł" in Windows-1250
     expect(decodeTableBytes(buffer(0xb3)).text).toBe('³');
     expect(decodeTableBytes(buffer(0xb3), 'windows-1250')).toEqual({ text: 'ł', encoding: 'windows-1250', source: 'chosen' });
+  });
+
+  it('lets the user override valid UTF-8 without a byte order mark', () => {
+    // The same two bytes are "ü" in UTF-8 and "Ã¼" in Windows-1252
+    const bytes = buffer(0xc3, 0xbc);
+    expect(decodeTableBytes(bytes)).toEqual({ text: 'ü', encoding: 'utf-8', source: 'likely' });
+    expect(decodeTableBytes(bytes, 'windows-1252')).toEqual({ text: 'Ã¼', encoding: 'windows-1252', source: 'chosen' });
+    expect(canOverrideEncoding('likely')).toBe(true);
+    expect(canOverrideEncoding('assumed')).toBe(true);
+    expect(canOverrideEncoding('chosen')).toBe(true);
+    expect(canOverrideEncoding('marked')).toBe(false);
   });
 
   it('stays strict for a picked encoding and keeps the byte order mark out of the header', () => {

@@ -28,7 +28,7 @@ describe('No silent data loss', () => {
 
   it('decodes UTF-16 with a byte order mark', () => {
     const bytes = new Uint8Array([0xff, 0xfe, 0x69, 0x00, 0xfc, 0x00]);
-    expect(decodeTableBytes(bytes.buffer)).toEqual({ text: 'iü', encoding: 'utf-16le', source: 'detected' });
+    expect(decodeTableBytes(bytes.buffer)).toEqual({ text: 'iü', encoding: 'utf-16le', source: 'marked' });
   });
 
   it('reports a single row without a key instead of dropping it', () => {
