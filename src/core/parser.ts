@@ -16,6 +16,9 @@ export class ParseError extends Error {
   }
 }
 
+/** Label for a column that has data but no header, so its cells stay in the diff. */
+const unnamedColumn = (index: number) => `(unnamed column ${index + 1})`;
+
 /**
  * Parses raw CSV or TSV text deterministically into a ParsedTable.
  */
@@ -25,12 +28,12 @@ export function parseTableText(rawContent: string, options: ParseOptions = {}): 
     throw new ParseError(`File "${options.name || 'uploaded file'}" is empty. Please provide a file with data.`, 'EMPTY_FILE');
   }
 
-  const cleanHeader = (h: string) => {
+  const cleanHeader = (h: string, index: number) => {
     let clean = h.trim();
     if ((clean.startsWith('"') && clean.endsWith('"')) || (clean.startsWith("'") && clean.endsWith("'"))) {
       clean = clean.slice(1, -1).trim();
     }
-    return clean;
+    return clean || unnamedColumn(index);
   };
 
   const result = Papa.parse<Record<string, unknown>>(rawContent, {
@@ -49,7 +52,24 @@ export function parseTableText(rawContent: string, options: ParseOptions = {}): 
     }
   }
 
-  const rawHeaders = (result.meta.fields || []).map(cleanHeader).filter(Boolean);
+  // Cells beyond the last header would be dropped. Trailing empty cells carry nothing.
+  const overlongRows = result.data.flatMap((row, i) => {
+    const extra = row.__parsed_extra;
+    return Array.isArray(extra) && extra.some(cell => String(cell).trim() !== '') ? [i + 1] : [];
+  });
+  if (overlongRows.length > 0) {
+    const shown = overlongRows.slice(0, 5).join(', ') + (overlongRows.length > 5 ? '...' : '');
+    throw new ParseError(
+      `File "${options.name || 'file'}" has more cells than headers in ${overlongRows.length} data row(s): ${shown}. Check for an unquoted delimiter.`,
+      'INVALID_CSV'
+    );
+  }
+
+  const isBlankColumn = (h: string) =>
+    result.data.every(row => String(row[h] ?? '').trim() === '');
+  const rawHeaders = (result.meta.fields || []).filter(
+    (h, i) => h !== unnamedColumn(i) || !isBlankColumn(h)
+  );
   if (rawHeaders.length === 0) {
     throw new ParseError(`File "${options.name || 'file'}" contains no valid header columns.`, 'NO_HEADERS');
   }

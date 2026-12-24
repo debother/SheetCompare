@@ -55,7 +55,8 @@ Open `http://localhost:5173` in your browser.
 - **Cell-Level Diff**: Visual `old value → new value` delta inspection.
 - **Filter & Search**: Instant filtering by status and text query across all columns.
 - **Diff Export**: Copy or download diff reports in GitHub-flavored Markdown table format or annotated CSV.
-- **Strict Error Handling**: Explicit errors for duplicate primary keys, empty files, missing headers, and schema mismatches.
+- **Strict Error Handling**: Explicit errors for duplicate or empty primary keys, rows with more cells than headers, empty files, missing headers, and schema mismatches. After a key error you can pick another key column.
+- **Encodings**: UTF-8, UTF-16 with BOM, and Windows-1252 (the default CSV export of Excel in Germany). Anything other than UTF-8 is shown next to the file size.
 
 ---
 

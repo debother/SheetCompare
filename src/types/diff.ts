@@ -11,6 +11,14 @@ export interface ParsedTable {
   sizeBytes: number;
 }
 
+export interface LoadedFile {
+  name: string;
+  content: string;
+  sizeBytes: number;
+  /** Set for files read from disk. Absent for the built-in sample. */
+  encoding?: string;
+}
+
 export interface CellDiff {
   column: string;
   oldValue: string | null;
@@ -62,6 +70,8 @@ export interface WorkerErrorMessage {
   error: string;
   code?: 'EMPTY_FILE' | 'INVALID_CSV' | 'MISSING_KEY' | 'DUPLICATE_KEY' | 'SCHEMA_MISMATCH' | 'NO_HEADERS' | 'EMPTY_TABLE' | 'GENERAL';
   details?: string[];
+  /** Present when both files parsed, so another key column can still be chosen. */
+  recovery?: { tableA: ParsedTable; tableB: ParsedTable; availableKeys: string[]; keyColumn: string };
 }
 
 export type WorkerOutputMessage = WorkerSuccessMessage | WorkerErrorMessage;

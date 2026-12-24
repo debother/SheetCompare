@@ -12,11 +12,12 @@ import { useDiffWorker } from './workers/useDiffWorker';
 import { sampleFileA, sampleFileB } from './data/sampleData';
 import { Loader2 } from 'lucide-react';
 import { useI18n } from './i18n';
+import type { LoadedFile } from './types/diff';
 
 export const App: React.FC = () => {
   const { t, lang } = useI18n();
-  const [fileA, setFileA] = useState<{ name: string; content: string; sizeBytes: number } | null>(null);
-  const [fileB, setFileB] = useState<{ name: string; content: string; sizeBytes: number } | null>(null);
+  const [fileA, setFileA] = useState<LoadedFile | null>(null);
+  const [fileB, setFileB] = useState<LoadedFile | null>(null);
 
   const [activeFilter, setActiveFilter] = useState<'all' | 'added' | 'removed' | 'changed' | 'unchanged'>('all');
   const [searchQuery, setSearchQuery] = useState('');

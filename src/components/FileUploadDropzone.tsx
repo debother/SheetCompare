@@ -1,12 +1,14 @@
 import React, { useRef, useState } from 'react';
 import { UploadCloud, FileText, X, CheckCircle2 } from 'lucide-react';
 import { useI18n } from '../i18n';
+import { decodeTableBytes } from '../core/decode';
+import type { LoadedFile } from '../types/diff';
 
 interface FileUploadDropzoneProps {
   label: string;
   badge: string;
-  file: { name: string; content: string; sizeBytes: number } | null;
-  onFileSelect: (file: { name: string; content: string; sizeBytes: number } | null) => void;
+  file: LoadedFile | null;
+  onFileSelect: (file: LoadedFile | null) => void;
   rowCount?: number;
   disabled?: boolean;
 }
@@ -35,14 +37,15 @@ export const FileUploadDropzone: React.FC<FileUploadDropzoneProps> = ({
   const processFile = (f: File) => {
     const reader = new FileReader();
     reader.onload = (e) => {
-      const content = e.target?.result as string;
+      const { text, encoding } = decodeTableBytes(e.target?.result as ArrayBuffer);
       onFileSelect({
         name: f.name,
-        content: content || '',
+        content: text,
         sizeBytes: f.size,
+        encoding,
       });
     };
-    reader.readAsText(f);
+    reader.readAsArrayBuffer(f);
   };
 
   const handleDrop = (e: React.DragEvent) => {
@@ -120,6 +123,7 @@ export const FileUploadDropzone: React.FC<FileUploadDropzoneProps> = ({
                 </div>
                 <p className="text-xs text-slate-400 mt-0.5">
                   {formatSize(file.sizeBytes)}
+                  {file.encoding && file.encoding !== 'utf-8' && ` • ${file.encoding}`}
                   {rowCount !== undefined && ` • ${rowCount} rows detected`}
                 </p>
               </div>

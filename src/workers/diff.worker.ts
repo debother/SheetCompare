@@ -1,9 +1,11 @@
 import { parseTableText, ParseError } from '../core/parser';
 import { computeTableDiff, DiffError, getCommonKeyColumns } from '../core/diffEngine';
-import { WorkerInputMessage, WorkerOutputMessage } from '../types/diff';
+import { WorkerErrorMessage, WorkerInputMessage, WorkerOutputMessage } from '../types/diff';
 
 self.onmessage = (e: MessageEvent<WorkerInputMessage>) => {
   const { fileA, fileB, keyColumn } = e.data;
+
+  let recovery: WorkerErrorMessage['recovery'];
 
   try {
     const tableA = parseTableText(fileA.content, { name: fileA.name, sizeBytes: fileA.sizeBytes });
@@ -22,6 +24,7 @@ self.onmessage = (e: MessageEvent<WorkerInputMessage>) => {
     }
 
     const selectedKey = keyColumn || availableKeys[0];
+    recovery = { tableA, tableB, availableKeys, keyColumn: selectedKey };
     const result = computeTableDiff(tableA, tableB, selectedKey);
 
     const response: WorkerOutputMessage = {
@@ -46,6 +49,7 @@ self.onmessage = (e: MessageEvent<WorkerInputMessage>) => {
         error: err.message,
         code: err.code,
         details: err.details,
+        recovery,
       };
       self.postMessage(response);
     } else {

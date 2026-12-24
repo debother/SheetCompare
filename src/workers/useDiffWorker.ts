@@ -60,6 +60,12 @@ export function useDiffWorker(): UseDiffWorkerReturn {
             setError(data.error);
             setErrorDetails(data.details);
             setDiffResult(null);
+            if (data.recovery) {
+              setTableA(data.recovery.tableA);
+              setTableB(data.recovery.tableB);
+              setAvailableKeys(data.recovery.availableKeys);
+              setSelectedKey(data.recovery.keyColumn);
+            }
           }
         };
 
@@ -107,12 +113,13 @@ export function useDiffWorker(): UseDiffWorkerReturn {
         }
 
         const key = keyOverride || (commonKeys.includes(selectedKey) ? selectedKey : commonKeys[0]);
-        const result = computeTableDiff(parsedA, parsedB, key);
 
+        // Set before the diff, so another key can be chosen when this one fails.
         setTableA(parsedA);
         setTableB(parsedB);
         setAvailableKeys(commonKeys);
         setSelectedKey(key);
+        const result = computeTableDiff(parsedA, parsedB, key);
         setDiffResult(result);
       } catch (err: any) {
         setError(err.message || 'Error parsing or diffing tables.');
