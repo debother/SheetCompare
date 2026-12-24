@@ -12,11 +12,12 @@ import { useDiffWorker } from './workers/useDiffWorker';
 import { sampleFileA, sampleFileB } from './data/sampleData';
 import { Loader2 } from 'lucide-react';
 import { useI18n } from './i18n';
+import type { LoadedFile } from './types/diff';
 
 export const App: React.FC = () => {
   const { t, lang } = useI18n();
-  const [fileA, setFileA] = useState<{ name: string; content: string; sizeBytes: number } | null>(null);
-  const [fileB, setFileB] = useState<{ name: string; content: string; sizeBytes: number } | null>(null);
+  const [fileA, setFileA] = useState<LoadedFile | null>(null);
+  const [fileB, setFileB] = useState<LoadedFile | null>(null);
 
   const [activeFilter, setActiveFilter] = useState<'all' | 'added' | 'removed' | 'changed' | 'unchanged'>('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -36,7 +37,17 @@ export const App: React.FC = () => {
     reset: resetWorker,
   } = useDiffWorker();
 
+  // New dropzones after a restart, so no unreadable file from before stays visible
+  const [uploadRound, setUploadRound] = useState(0);
+
+  // Every change of a file ends the comparison of the previous one
+  const handleFileSelect = (setFile: (file: LoadedFile | null) => void, file: LoadedFile | null) => {
+    setFile(file);
+    resetWorker();
+  };
+
   const handleLoadSample = () => {
+    setUploadRound(n => n + 1);
     const fA = { name: 'employees_v1.csv', content: sampleFileA, sizeBytes: new Blob([sampleFileA]).size };
     const fB = { name: 'employees_v2.csv', content: sampleFileB, sizeBytes: new Blob([sampleFileB]).size };
     setFileA(fA);
@@ -45,6 +56,7 @@ export const App: React.FC = () => {
   };
 
   const handleReset = () => {
+    setUploadRound(n => n + 1);
     setFileA(null);
     setFileB(null);
     resetWorker();
@@ -81,24 +93,20 @@ export const App: React.FC = () => {
         {/* Upload Dropzones */}
         <section aria-label="File Uploads" className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <FileUploadDropzone
+            key={`a-${uploadRound}`}
             badge={t.fileABadge}
             label={t.original}
             file={fileA}
-            onFileSelect={(f) => {
-              setFileA(f);
-              if (!f) resetWorker();
-            }}
+            onFileSelect={(f) => handleFileSelect(setFileA, f)}
             rowCount={tableA?.rows.length}
             disabled={isProcessing}
           />
           <FileUploadDropzone
+            key={`b-${uploadRound}`}
             badge={t.fileBBadge}
             label={t.updated}
             file={fileB}
-            onFileSelect={(f) => {
-              setFileB(f);
-              if (!f) resetWorker();
-            }}
+            onFileSelect={(f) => handleFileSelect(setFileB, f)}
             rowCount={tableB?.rows.length}
             disabled={isProcessing}
           />

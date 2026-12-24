@@ -35,6 +35,7 @@ function buildKeyIndex(table: ParsedTable, keyColumn: string, tableName: string)
   const map = new Map<string, { row: RowRecord; index: number }>();
   const duplicates: { key: string; rows: number[] }[] = [];
   const seenIndexes = new Map<string, number[]>();
+  const rowsWithoutKey: number[] = [];
 
   for (let i = 0; i < table.rows.length; i++) {
     const row = table.rows[i];
@@ -42,10 +43,7 @@ function buildKeyIndex(table: ParsedTable, keyColumn: string, tableName: string)
     const key = rawVal !== undefined && rawVal !== null ? String(rawVal).trim() : '';
 
     if (!key) {
-      // Empty key in row
-      const existing = seenIndexes.get('(empty string)') || [];
-      existing.push(i + 1);
-      seenIndexes.set('(empty string)', existing);
+      rowsWithoutKey.push(i + 1);
       continue;
     }
 
@@ -56,6 +54,14 @@ function buildKeyIndex(table: ParsedTable, keyColumn: string, tableName: string)
     if (existing.length === 1) {
       map.set(key, { row, index: i });
     }
+  }
+
+  if (rowsWithoutKey.length > 0) {
+    throw new DiffError(
+      `${rowsWithoutKey.length} row(s) in ${tableName} have no value in key column "${keyColumn}" and cannot be matched. Choose another key column or fill the gaps.`,
+      'MISSING_KEY',
+      [`Rows without a key: ${rowsWithoutKey.slice(0, 5).join(', ')}${rowsWithoutKey.length > 5 ? '...' : ''}`]
+    );
   }
 
   for (const [k, rowList] of seenIndexes.entries()) {

@@ -483,3 +483,11 @@ html[data-theme='light'] .sc-shell .sc-dropzone:focus-visible {
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(140, 130, 118, 0.75);
 }
+
+/* Encoding choice below the dropzone */
+.sc-encoding { color: #b8afa1; }
+.sc-encoding select { background: #1d1b19; border-color: #4a443c; color: #ece6db; }
+.sc-encoding-error { color: #fda4af; }
+html[data-theme='light'] .sc-encoding { color: #5c554a; }
+html[data-theme='light'] .sc-encoding select { background: #fffdf8; border-color: #cfc5b4; color: #241f1a; }
+html[data-theme='light'] .sc-encoding-error { color: #9f1239; }
