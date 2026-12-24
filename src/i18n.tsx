@@ -8,10 +8,9 @@ const copy = {
 type Copy = { [K in keyof typeof copy.en]: string };
 const I18nContext = createContext<{ lang: Language; setLang: (lang: Language) => void; theme: Theme; setTheme: (theme: Theme) => void; t: Copy }>({ lang: 'en', setLang: () => {}, theme: 'dark', setTheme: () => {}, t: copy.en });
 export const I18nProvider: React.FC<React.PropsWithChildren> = ({ children }) => {
-  const [lang, setLang] = useState<Language>(() => (localStorage.getItem('sheetcompare-language') as Language) || 'en');
-  const [theme, setTheme] = useState<Theme>(() => (localStorage.getItem('sheetcompare-theme') as Theme) || (window.matchMedia?.('(prefers-color-scheme: light)').matches ? 'light' : 'dark'));
-  useEffect(() => { localStorage.setItem('sheetcompare-language', lang); }, [lang]);
-  useEffect(() => { localStorage.setItem('sheetcompare-theme', theme); document.documentElement.dataset.theme = theme; }, [theme]);
+  const [lang, setLang] = useState<Language>('en');
+  const [theme, setTheme] = useState<Theme>(() => (window.matchMedia?.('(prefers-color-scheme: light)').matches ? 'light' : 'dark'));
+  useEffect(() => { document.documentElement.dataset.theme = theme; }, [theme]);
   const value = useMemo(() => ({ lang, setLang, theme, setTheme, t: copy[lang] }), [lang, theme]);
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
 };
